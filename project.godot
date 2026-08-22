@@ -1,0 +1,23 @@
+; Engine Configuration for Scrap Saint
+; Godot 4.x project shell — Ash Basin vertical slice
+
+config_version=5
+
+[application]
+
+config/name="Scrap Saint"
+config/description="Real-time isometric salvage roguelite."
+run/main_scene="res://src/app/app_root.tscn"
+config/features=PackedStringArray("4.2", "Mobile")
+config/icon="res://icon.svg"
+
+[display]
+
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+
+renderer/rendering_method="mobile"

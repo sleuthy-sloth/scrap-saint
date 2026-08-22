@@ -13,3 +13,7 @@ export_credentials.cfg
 
 # Local brainstorming artifacts
 .superpowers/
+
+# Local tooling state
+.swarm/
+.opencode/
