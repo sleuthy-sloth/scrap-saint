@@ -1,0 +1,14 @@
+class_name PartDefinition
+extends Resource
+
+@export var id: StringName
+@export var display_name: String
+@export var family: StringName
+@export var mass: float
+@export var integrity: float
+@export var attachment_faces: Array[AttachmentFace]
+@export var power_generation: float
+@export var power_draw: float
+@export var heat_capacity: float
+@export var heat_generation: float
+@export var tags: PackedStringArray
