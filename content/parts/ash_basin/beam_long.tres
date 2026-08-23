@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="PartDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/assembly/part_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/assembly/attachment_face.gd" id="2_face"]
+
+[sub_resource type="Resource" id="face_north"]
+script = ExtResource("2_face")
+face_id = &"north"
+local_offset = Vector3(0, 0, 1)
+local_normal = Vector3(0, 0, 1)
+connector_tag = &"standard"
+
+[sub_resource type="Resource" id="face_south"]
+script = ExtResource("2_face")
+face_id = &"south"
+local_offset = Vector3(0, 0, -1)
+local_normal = Vector3(0, 0, -1)
+connector_tag = &"standard"
+
+[sub_resource type="Resource" id="face_east"]
+script = ExtResource("2_face")
+face_id = &"east"
+local_offset = Vector3(1, 0, 0)
+local_normal = Vector3(1, 0, 0)
+connector_tag = &"standard"
+
+[sub_resource type="Resource" id="face_west"]
+script = ExtResource("2_face")
+face_id = &"west"
+local_offset = Vector3(-1, 0, 0)
+local_normal = Vector3(-1, 0, 0)
+connector_tag = &"standard"
+
+[sub_resource type="Resource" id="face_top"]
+script = ExtResource("2_face")
+face_id = &"top"
+local_offset = Vector3(0, 1, 0)
+local_normal = Vector3(0, 1, 0)
+connector_tag = &"standard"
+
+[sub_resource type="Resource" id="face_bottom"]
+script = ExtResource("2_face")
+face_id = &"bottom"
+local_offset = Vector3(0, -1, 0)
+local_normal = Vector3(0, -1, 0)
+connector_tag = &"standard"
+
+[resource]
+script = ExtResource("1_def")
+id = &"beam_long"
+display_name = "Long Beam"
+family = &"structure"
+mass = 14.0
+integrity = 90.0
+attachment_faces = [SubResource("face_north"), SubResource("face_south"), SubResource("face_east"), SubResource("face_west"), SubResource("face_top"), SubResource("face_bottom")]
+power_generation = 0.0
+power_draw = 0.0
+heat_capacity = 100.0
+heat_generation = 0.0
+tags = PackedStringArray()
+collision_size = Vector3(4.0, 0.5, 0.5)
+mobility_capacity = 0.0
+required_role = &""
