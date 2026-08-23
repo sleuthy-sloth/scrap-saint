@@ -15,3 +15,9 @@ extends Resource
 @export var collision_size: Vector3 = Vector3.ZERO
 @export var mobility_capacity: float = 0.0
 @export var required_role: StringName = &""
+
+@export var armor: float = 0.0
+@export var volatile: bool = false
+
+enum DestructionMode { DISABLED, DETACH, EXPLODE }
+@export var destruction_mode: DestructionMode = DestructionMode.DETACH
