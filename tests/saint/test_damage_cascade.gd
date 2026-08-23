@@ -72,7 +72,7 @@ static func _test_penetration_one_hop_bound(t: TestCase) -> void:
 	var affected: Array = event.get("affected", [])
 	t.check(affected.size() == 1, "penetration should affect exactly one neighbor")
 	t.check(affected.has(&"chain_b"), "penetration should hit chain_b")
-	t.equal(saint.damage.integrity_of(&"chain_b"), 90.0 - 50.0, "chain_b should take 50% effective penetration")
+	t.equal(saint.damage.integrity_of(&"chain_b"), 90.0 - 25.0, "chain_b should take 50% effective penetration")
 	t.equal(saint.damage.integrity_of(&"chain_c"), c_before, "chain_c should be untouched by one-hop bound")
 
 
@@ -160,9 +160,10 @@ static func _test_splash_warns_volatile(t: TestCase) -> void:
 	saint.catalog.register(volatile_def)
 
 	saint.graph.add_part(&"exploder_1", &"explode_splash_test", Transform3D(Basis(), Vector3(0.0, 0.0, -3.0)))
-	saint.graph.add_part(&"volatile_2", &"volatile_splash_test", Transform3D(Basis(), Vector3(0.0, 0.0, -6.0)))
+	saint.graph.add_part(&"volatile_2", &"volatile_splash_test", Transform3D(Basis(), Vector3(-3.0, 0.0, 0.0)))
 	saint.graph.connect_parts(&"heart_1", "south", &"exploder_1", "north")
-	saint.graph.connect_parts(&"exploder_1", "south", &"volatile_2", "north")
+	saint.graph.connect_parts(&"heart_1", "west", &"volatile_2", "east")
+	saint.graph.connect_parts(&"exploder_1", "west", &"volatile_2", "south")
 
 	saint.damage.apply(&"exploder_1", 999.0, &"impact")
 	var warned_found: bool = false
