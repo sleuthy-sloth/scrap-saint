@@ -12,3 +12,6 @@ extends Resource
 @export var heat_capacity: float
 @export var heat_generation: float
 @export var tags: PackedStringArray
+@export var collision_size: Vector3 = Vector3.ZERO
+@export var mobility_capacity: float = 0.0
+@export var required_role: StringName = &""
