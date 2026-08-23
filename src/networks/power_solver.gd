@@ -49,7 +49,6 @@ func solve(graph: AssemblyGraph, priorities: Dictionary) -> NetworkSnapshot:
 
 	var demand_remaining: float = snapshot.demand
 	var shed_set: Dictionary[StringName, bool] = {}
-	print("DEBUG power: supply=", snapshot.supply, " demand=", snapshot.demand, " consumers=", consumer_draws.keys())
 	if demand_remaining >= snapshot.supply:
 		var candidates: Array[Dictionary] = []
 		for record_id: StringName in consumer_draws.keys():
@@ -67,18 +66,10 @@ func solve(graph: AssemblyGraph, priorities: Dictionary) -> NetworkSnapshot:
 			return String(a["record_id"]) > String(b["record_id"])
 		)
 
-		print("DEBUG power candidates before sort: ", candidates)
-		candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			if a["priority"] != b["priority"]:
-				return a["priority"] > b["priority"]
-			return String(a["record_id"]) > String(b["record_id"])
-		)
-		print("DEBUG power candidates after sort: ", candidates)
 		for candidate: Dictionary in candidates:
 			if demand_remaining <= snapshot.supply:
 				break
 			var record_id: StringName = candidate["record_id"]
-			print("DEBUG power shedding: ", record_id)
 			shed_set[record_id] = true
 			demand_remaining -= candidate["draw"]
 

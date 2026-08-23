@@ -74,18 +74,24 @@ static func _test_radiator_sink(t: TestCase) -> void:
 
 
 static func _test_insulator_omitted(t: TestCase) -> void:
-	var fixture: NetworkFixture = NetworkFixture.undersupplied()
+	var catalog: PartCatalog = PartCatalog.new()
+	var generator: PartDefinition = _make_def(&"generator", &"power", 10.0, 10.0, 0.0, 50.0, 0.0)
 	var insulator: PartDefinition = _make_def(&"insulator", &"protection", 2.0, 0.0, 0.0, 0.0, 0.0)
-	fixture.catalog.register(insulator)
-	fixture.graph.add_part(&"insulator_1", &"insulator", Transform3D(Basis(), Vector3(4.0, 0.0, 0.0)))
-	fixture.graph.connect_parts(&"gen_1", "south", &"insulator_1", "north")
-	fixture.temperatures[&"insulator_1"] = 1000.0
+	catalog.register(generator)
+	catalog.register(insulator)
 
-	var solver: HeatSolver = HeatSolver.new(fixture.catalog)
-	var after: Dictionary = solver.step(fixture.graph, fixture.temperatures, 0.25)
+	var graph: AssemblyGraph = AssemblyGraph.new()
+	graph.add_part(&"gen_1", &"generator", Transform3D())
+	graph.add_part(&"insulator_1", &"insulator", Transform3D(Basis(), Vector3(4.0, 0.0, 0.0)))
+	graph.connect_parts(&"gen_1", "south", &"insulator_1", "north")
+
+	var temperatures: Dictionary = {&"gen_1": 100.0, &"insulator_1": 1000.0}
+
+	var solver: HeatSolver = HeatSolver.new(catalog)
+	var after: Dictionary = solver.step(graph, temperatures, 0.25)
 
 	t.check(not after.has(&"insulator_1"), "insulator should be omitted from output")
-	t.check(after[&"gen_1"] == fixture.temperatures[&"gen_1"], "gen_1 should be unaffected by insulator, before %.3f after %.3f" % [fixture.temperatures[&"gen_1"], after[&"gen_1"]])
+	t.check(after[&"gen_1"] == temperatures[&"gen_1"], "gen_1 should be unaffected by insulator, before %.3f after %.3f" % [temperatures[&"gen_1"], after[&"gen_1"]])
 
 
 static func _test_input_purity(t: TestCase) -> void:

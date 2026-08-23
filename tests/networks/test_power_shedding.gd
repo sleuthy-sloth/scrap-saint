@@ -99,8 +99,8 @@ static func _test_tie_break_determinism(t: TestCase) -> void:
 
 static func _test_default_priority_sheds_first(t: TestCase) -> void:
 	var fixture: NetworkFixture = NetworkFixture.undersupplied()
-	fixture.catalog.get_definition(&"movement").power_draw = 6.0
-	fixture.catalog.get_definition(&"weapon").power_draw = 4.0
+	fixture.catalog.get_definition(&"movement").power_draw = 7.0
+	fixture.catalog.get_definition(&"weapon").power_draw = 5.0
 
 	var solver: PowerSolver = PowerSolver.new(fixture.catalog)
 	var priorities: Dictionary = {&"movement": 5}
