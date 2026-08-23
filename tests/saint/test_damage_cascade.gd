@@ -4,8 +4,10 @@ extends RefCounted
 static func run(t: TestCase) -> void:
 	_test_armor_interception(t)
 	_test_penetration(t)
+	_test_penetration_one_hop_bound(t)
 	_test_branch_isolation(t)
 	_test_destruction_modes(t)
+	_test_splash_warns_volatile(t)
 	_test_heart_protection(t)
 	_test_events_immutable(t)
 	_test_event_consequences(t)
@@ -53,6 +55,25 @@ static func _test_penetration(t: TestCase) -> void:
 	t.check(affected.has(&"beam_1"), "penetration should hit beam_1")
 	t.equal(saint.damage.integrity_of(&"beam_1"), beam_before - 35.0, "beam should take 50% effective penetration")
 	t.equal(saint.damage.integrity_of(&"heart_1"), heart_before, "heart should not be touched by one-hop penetration")
+
+
+static func _test_penetration_one_hop_bound(t: TestCase) -> void:
+	var saint: SaintRuntime = SaintFixture.asymmetric_walker()
+	saint.graph.add_part(&"chain_a", &"beam_long", Transform3D(Basis(), Vector3(5.0, 0.0, 0.0)))
+	saint.graph.add_part(&"chain_b", &"beam_long", Transform3D(Basis(), Vector3(9.0, 0.0, 0.0)))
+	saint.graph.add_part(&"chain_c", &"beam_long", Transform3D(Basis(), Vector3(13.0, 0.0, 0.0)))
+	saint.graph.connect_parts(&"heart_1", "east", &"chain_a", "west")
+	saint.graph.connect_parts(&"chain_a", "east", &"chain_b", "west")
+	saint.graph.connect_parts(&"chain_b", "east", &"chain_c", "west")
+
+	var c_before: float = saint.damage.integrity_of(&"chain_c")
+	var event: Dictionary = saint.damage.apply(&"chain_a", 50.0, &"impact")
+	t.equal(event.get("outcome", ""), "damaged", "chain_a should be damaged")
+	var affected: Array = event.get("affected", [])
+	t.check(affected.size() == 1, "penetration should affect exactly one neighbor")
+	t.check(affected.has(&"chain_b"), "penetration should hit chain_b")
+	t.equal(saint.damage.integrity_of(&"chain_b"), 90.0 - 50.0, "chain_b should take 50% effective penetration")
+	t.equal(saint.damage.integrity_of(&"chain_c"), c_before, "chain_c should be untouched by one-hop bound")
 
 
 static func _test_branch_isolation(t: TestCase) -> void:
@@ -119,6 +140,39 @@ static func _test_destruction_modes(t: TestCase) -> void:
 	t.equal(braced_event.get("outcome", ""), "disabled", "brace should convert lethal hit to disabled")
 	t.check(saint.graph.nodes.has(&"braced_1"), "braced part should stay attached as disabled")
 	t.check(saint.damage.is_disabled(&"braced_1"), "braced part should be disabled")
+
+
+static func _test_splash_warns_volatile(t: TestCase) -> void:
+	var saint: SaintRuntime = SaintFixture.asymmetric_walker()
+	var explode_def: PartDefinition = load("res://content/parts/ash_basin/armor_plate.tres").duplicate()
+	explode_def.id = &"explode_splash_test"
+	explode_def.armor = 0.0
+	explode_def.volatile = false
+	explode_def.destruction_mode = PartDefinition.DestructionMode.EXPLODE
+	saint.catalog.register(explode_def)
+
+	var volatile_def: PartDefinition = load("res://content/parts/ash_basin/armor_plate.tres").duplicate()
+	volatile_def.id = &"volatile_splash_test"
+	volatile_def.armor = 0.0
+	volatile_def.volatile = true
+	volatile_def.destruction_mode = PartDefinition.DestructionMode.EXPLODE
+	volatile_def.integrity = 20.0
+	saint.catalog.register(volatile_def)
+
+	saint.graph.add_part(&"exploder_1", &"explode_splash_test", Transform3D(Basis(), Vector3(0.0, 0.0, -3.0)))
+	saint.graph.add_part(&"volatile_2", &"volatile_splash_test", Transform3D(Basis(), Vector3(0.0, 0.0, -6.0)))
+	saint.graph.connect_parts(&"heart_1", "south", &"exploder_1", "north")
+	saint.graph.connect_parts(&"exploder_1", "south", &"volatile_2", "north")
+
+	saint.damage.apply(&"exploder_1", 999.0, &"impact")
+	var warned_found: bool = false
+	for event: Dictionary in saint.damage.events():
+		if event.get("record_id", &"") == &"volatile_2" and event.get("outcome", "") == "warned":
+			warned_found = true
+			break
+	t.check(warned_found, "splash-lethal volatile part should emit warned outcome first")
+	t.check(saint.graph.nodes.has(&"volatile_2"), "warned volatile should remain attached")
+	t.equal(saint.damage.integrity_of(&"volatile_2"), 1.0, "warned volatile integrity should floor at 1.0")
 
 
 static func _test_heart_protection(t: TestCase) -> void:

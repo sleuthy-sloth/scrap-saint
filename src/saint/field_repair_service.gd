@@ -81,7 +81,11 @@ func _op_reconnect(action: Dictionary) -> Error:
 		return add_err
 	_damage.release_detached(record_id)
 	var connect_err: Error = _graph.connect_parts(record_id, a_face, b_id, b_face)
-	return connect_err
+	if connect_err != OK:
+		_graph.remove_branch(record_id)
+		_damage.restore_detached(record_id, details)
+		return connect_err
+	return OK
 
 
 func _op_repair(action: Dictionary) -> Error:

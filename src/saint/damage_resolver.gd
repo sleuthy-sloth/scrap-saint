@@ -49,7 +49,7 @@ func _is_heart(record_id: StringName) -> bool:
 	return record_id == _heart_record_id and _heart_record_id != &""
 
 
-func apply(record_id: StringName, amount: float, source: StringName) -> Dictionary:
+func apply(record_id: StringName, amount: float, source: StringName, allow_penetration: bool = true) -> Dictionary:
 	if not _graph.nodes.has(record_id):
 		return {}
 
@@ -58,6 +58,12 @@ func apply(record_id: StringName, amount: float, source: StringName) -> Dictiona
 		_log_event(absorbed_event)
 		return absorbed_event
 
+	var event: Dictionary = _resolve_hit(record_id, amount, source, allow_penetration, true)
+	_log_event(event)
+	return event
+
+
+func _resolve_hit(record_id: StringName, amount: float, source: StringName, allow_penetration: bool, allow_splash: bool) -> Dictionary:
 	var node: AssemblyNode = _graph.nodes[record_id]
 	var definition: PartDefinition = _catalog.get_definition(node.part_id)
 	if definition == null:
@@ -71,9 +77,7 @@ func apply(record_id: StringName, amount: float, source: StringName) -> Dictiona
 	var affected: Array[StringName] = []
 
 	if effective <= 0.0:
-		var event: Dictionary = _build_event(record_id, amount, 0.0, source, "absorbed", affected, true)
-		_log_event(event)
-		return event
+		return _build_event(record_id, amount, 0.0, source, "absorbed", affected, true)
 
 	var outcome: String = "damaged"
 	var consequence: String = _consequence_for(record_id, "damaged")
@@ -108,25 +112,24 @@ func apply(record_id: StringName, amount: float, source: StringName) -> Dictiona
 			PartDefinition.DestructionMode.EXPLODE:
 				var neighbor_ids: Array[StringName] = _neighbor_ids(record_id)
 				_graph.remove_branch(record_id)
-				for neighbor_id: StringName in neighbor_ids:
-					_apply_splash(neighbor_id, EXPLOSION_SPLASH, record_id)
+				if allow_splash:
+					for neighbor_id: StringName in neighbor_ids:
+						_apply_splash(neighbor_id, EXPLOSION_SPLASH, record_id)
 				outcome = "exploded"
 				consequence = _consequence_for(record_id, "exploded")
 				affected = neighbor_ids.duplicate()
 
-	if amount > armor and not _is_heart(record_id) and _graph.nodes.has(record_id):
+	if allow_penetration and amount > armor and not _is_heart(record_id) and _graph.nodes.has(record_id):
 		var neighbors: Array[StringName] = _neighbor_ids(record_id)
 		if neighbors.size() >= 1:
 			neighbors.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 			var pen_target: StringName = neighbors[0]
 			var pen_amount: float = effective * 0.5
-			var pen_event: Dictionary = apply(pen_target, pen_amount, &"penetration")
+			var pen_event: Dictionary = apply(pen_target, pen_amount, &"penetration", false)
 			if pen_event.has("outcome") and pen_event["outcome"] != "absorbed":
 				affected.append(pen_target)
 
-	var final_event: Dictionary = _build_event(record_id, amount, effective, source, outcome, affected, true)
-	_log_event(final_event)
-	return final_event
+	return _build_event(record_id, amount, effective, source, outcome, affected, true)
 
 
 func _apply_splash(record_id: StringName, amount: float, source: StringName) -> void:
@@ -143,23 +146,7 @@ func _apply_splash(record_id: StringName, amount: float, source: StringName) -> 
 	if effective <= 0.0:
 		return
 
-	_integrity[record_id] -= effective
-	var outcome: String = "damaged"
-	if _integrity[record_id] <= 0.0:
-		match definition.destruction_mode:
-			PartDefinition.DestructionMode.DISABLED:
-				_disabled[record_id] = true
-				_integrity[record_id] = 0.0
-				outcome = "disabled"
-			PartDefinition.DestructionMode.DETACH:
-				_detached[record_id] = {"part_id": node.part_id, "transform": node.transform}
-				_graph.remove_branch(record_id)
-				outcome = "detached"
-			PartDefinition.DestructionMode.EXPLODE:
-				_graph.remove_branch(record_id)
-				outcome = "exploded"
-
-	var event: Dictionary = _build_event(record_id, amount, effective, source, outcome, [], true)
+	var event: Dictionary = _resolve_hit(record_id, amount, source, false, false)
 	_log_event(event)
 
 
@@ -273,3 +260,8 @@ func detach_controlled(record_id: StringName) -> void:
 
 func release_detached(record_id: StringName) -> void:
 	_detached.erase(record_id)
+
+
+func restore_detached(record_id: StringName, details: Dictionary) -> void:
+	if not details.is_empty():
+		_detached[record_id] = details.duplicate(true)

@@ -102,6 +102,22 @@ static func _test_field_repair(t: TestCase) -> void:
 	# Heart guard on detach and reconnect-target.
 	t.equal(fresh.repair.apply({"op": "detach", "record_id": &"heart_1"}), ERR_UNAUTHORIZED, "detaching heart should be unauthorized")
 
+	var heart_target: SaintRuntime = SaintFixture.asymmetric_walker()
+	heart_target.damage.detach_controlled(&"heart_1")
+	heart_target.repair.set_context(true, 0)
+	t.equal(
+		heart_target.repair.apply({
+			"op": "reconnect",
+			"record_id": &"heart_1",
+			"a_face": "south",
+			"b_id": &"capsule_1",
+			"b_face": "north",
+		}),
+		ERR_UNAUTHORIZED,
+		"reconnecting heart should be unauthorized"
+	)
+	t.check(heart_target.damage.detached_records().has(&"heart_1"), "heart should remain in detached registry after unauthorized reconnect")
+
 
 static func _test_incoming_damage_multiplier(t: TestCase) -> void:
 	var settings: AccessibilitySettings = AccessibilitySettings.new()
