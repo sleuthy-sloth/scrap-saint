@@ -83,7 +83,6 @@ static func _test_remove_three_chain(t: TestCase) -> void:
 	graph.connect_parts(&"b", "east", &"c", "west")
 
 	var removed: Array[StringName] = graph.remove_branch(&"a")
-	removed.sort()
 	t.equal(removed.size(), 3, "remove branch on three-chain should remove three nodes")
 	t.equal(removed, [&"a", &"b", &"c"], "removed set should be a, b, c")
 	t.check(graph.nodes.has(&"heart_1"), "heart should remain after chain removal")

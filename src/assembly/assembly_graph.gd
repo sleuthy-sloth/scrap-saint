@@ -75,7 +75,7 @@ func remove_branch(root_id: StringName) -> Array[StringName]:
 					break
 
 	var removed_ids: Array[StringName] = removed.keys()
-	removed_ids.sort()
+	removed_ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	for removed_id: StringName in removed_ids:
 		nodes.erase(removed_id)
 
@@ -146,11 +146,9 @@ static func from_snapshot(data: Dictionary) -> AssemblyGraph:
 
 
 func _find_anchor_id() -> StringName:
-	var anchor_id: StringName = &""
-	for record_id: StringName in nodes.keys():
-		if anchor_id.is_empty() or String(record_id) < String(anchor_id):
-			anchor_id = record_id
-	return anchor_id
+	if nodes.is_empty():
+		return &""
+	return nodes.keys()[0]
 
 
 static func _transform_to_array(transform: Transform3D) -> Array:
