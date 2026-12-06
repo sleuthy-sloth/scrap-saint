@@ -55,10 +55,12 @@ The vertical slice is the production gate: full campaign work begins only if ext
 
 Shipped so far:
 
-- Godot 4.x project shell with `project.godot`, `src/app/app_root.tscn`, and a 1440×900 `canvas_items` stretch viewport.
-- Headless TDD harness: `TestCase` assertions, a `SceneTree` test runner with recursive `test_*.gd` discovery, and a smoke test for `AppRoot` mode state.
+- Pure assembly model, build validator, power and heat solvers, reversible workshop commands, Saint runtime with damage cascades and field repair, and 35 Ash Basin part definitions in `content/parts/ash_basin/`.
+- Headless test suites run by `tests/test_runner.gd`, and a navigable application shell with a stub screen per mode.
 
-Next up: pure assembly data model (`PartDefinition`, `AttachmentFace`, `AssemblyGraph`, inventory ownership).
+Not yet playable: there is no expedition, combat, UI, art, audio, or campaign layer. Progress is tracked in [`docs/POLISH.md`](docs/POLISH.md).
+
+Next up: Phase 1 of [`docs/superpowers/plans/ash-basin-polished-slice-plan.md`](docs/superpowers/plans/ash-basin-polished-slice-plan.md).
 
 ## Getting Started (development)
 
@@ -95,7 +97,7 @@ Developed against Godot 4.7.2 stable on macOS.
 └── README.md       # This file
 ```
 
-`content/` is a planned directory; it does not exist yet.
+`content/parts/ash_basin/` holds the 35 Ash Basin part definitions.
 
 ## Roadmap
 

@@ -8,8 +8,7 @@ config_version=5
 config/name="Scrap Saint"
 config/description="Real-time isometric salvage roguelite."
 run/main_scene="res://src/app/app_root.tscn"
-config/features=PackedStringArray("4.2", "Mobile")
-config/icon="res://icon.svg"
+config/features=PackedStringArray("4.7", "Mobile")
 
 [display]
 

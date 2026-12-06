@@ -17,3 +17,6 @@ export_credentials.cfg
 # Local tooling state
 .swarm/
 .opencode/
+
+# Export output
+build/

@@ -4,7 +4,7 @@ Read `docs/superpowers/specs/2026-08-22-scrap-saint-design.md` before proposing 
 
 ## Product constraints
 
-- Use Godot 4.x and statically typed GDScript.
+- Use Godot 4.7.2-stable (pinned in `project.godot` and CI) and statically typed GDScript.
 - Preserve the native Apple Silicon macOS target and 60 FPS performance budget.
 - Keep the game offline; do not add runtime model calls or mandatory telemetry.
 - Protect the five-region premium scope and the Ash Basin vertical-slice gate.

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  test-and-export:
+    runs-on: macos-14
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Godot
+        run: |
+          mkdir -p "$HOME/godot"
+          curl -fsSL -o "$HOME/godot/editor.zip" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+          unzip -q "$HOME/godot/editor.zip" -d "$HOME/godot"
+          echo "GODOT_BIN=$HOME/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+      - name: Install export templates
+        run: |
+          curl -fsSL -o "$HOME/godot/templates.tpz" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q "$HOME/godot/templates.tpz" -d "$HOME/godot/templates"
+          TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$TEMPLATE_DIR"
+          mv "$HOME/godot/templates/templates/"* "$TEMPLATE_DIR/"
+
+      - name: Import project
+        run: "$GODOT_BIN" --headless --path . --import
+
+      - name: Run test suite
+        run: "$GODOT_BIN" --headless --path . --script res://tests/test_runner.gd
+
+      - name: Export macOS build
+        run: |
+          mkdir -p build
+          "$GODOT_BIN" --headless --path . --export-release "macOS" build/ScrapSaint.zip
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScrapSaint-macOS
+          path: build/ScrapSaint.zip
