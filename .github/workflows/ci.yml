@@ -9,7 +9,7 @@ env:
 
 jobs:
   test-and-export:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -20,7 +20,9 @@ jobs:
           curl -fsSL -o "$HOME/godot/editor.zip" \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
           unzip -q "$HOME/godot/editor.zip" -d "$HOME/godot"
-          echo "GODOT_BIN=$HOME/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+          GODOT_APP="$(find "$HOME/godot" -maxdepth 1 -name 'Godot*.app' | head -n 1)"
+          test -n "$GODOT_APP"
+          echo "GODOT_BIN=$GODOT_APP/Contents/MacOS/Godot" >> "$GITHUB_ENV"
 
       - name: Install export templates
         run: |
