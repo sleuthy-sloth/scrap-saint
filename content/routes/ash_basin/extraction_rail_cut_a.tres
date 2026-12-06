@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RouteChunkDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/expedition/route_chunk_definition.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+id = &"extraction_rail_cut_a"
+route_id = &"rail_cut"
+slot = &"extraction"
+mobility_requirement = &""
+emergency = false
+arena_origin = Vector3(28, 0, 0)
+threat_ids = Array[StringName]([&"security_platform"])
+pickup_ids = Array[StringName]([])

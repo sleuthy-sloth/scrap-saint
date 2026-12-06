@@ -20,7 +20,7 @@ const NEXT_MODE: Dictionary[StringName, StringName] = {
 }
 
 var current_mode: StringName = &"boot"
-var screen: ModeScreen = null
+var screen = null
 
 
 func _ready() -> void:
@@ -42,8 +42,11 @@ func _show_screen() -> void:
 		return
 	if screen != null:
 		screen.queue_free()
-	screen = ModeScreen.new()
-	screen.mode = current_mode
+	if current_mode == &"expedition":
+		screen = ExpeditionScreen.new()
+	else:
+		screen = ModeScreen.new()
+		screen.mode = current_mode
 	screen.continue_pressed.connect(_on_continue_pressed)
 	add_child(screen)
 

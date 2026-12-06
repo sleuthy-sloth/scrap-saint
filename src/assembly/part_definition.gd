@@ -21,3 +21,10 @@ extends Resource
 
 enum DestructionMode { DISABLED, DETACH, EXPLODE }
 @export var destruction_mode: DestructionMode = DestructionMode.DETACH
+
+# Weapon fields. A part with weapon_range > 0 is a weapon. It fires along its local +X axis.
+@export var weapon_range: float = 0.0
+@export var weapon_arc_degrees: float = 0.0
+@export var weapon_damage: float = 0.0
+@export var weapon_recoil: float = 0.0
+@export var weapon_cooldown: float = 0.0
