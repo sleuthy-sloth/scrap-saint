@@ -17,6 +17,8 @@ const THREAT_COLOR: Color = Color(0.75, 0.2, 0.2)
 const TELEGRAPH_COLOR: Color = Color(0.95, 0.85, 0.2)
 const PICKUP_COLOR: Color = Color(0.3, 0.8, 0.35)
 const EXTRACT_COLOR: Color = Color(0.3, 0.5, 0.9)
+const HAZARD_COLOR: Color = Color(0.9, 0.5, 0.1)
+const GUARDIAN_COLOR: Color = Color(0.55, 0.3, 0.75)
 
 var mode: StringName = &"expedition"
 var run: ExpeditionRun
@@ -26,6 +28,7 @@ var _camera: Camera3D
 var _part_nodes: Dictionary[StringName, MeshInstance3D] = {}
 var _threat_nodes: Array[MeshInstance3D] = []
 var _pickup_nodes: Array[MeshInstance3D] = []
+var _guardian_node: MeshInstance3D
 var _status_label: Label
 var _log_label: Label
 var _continue_button: Button
@@ -52,6 +55,7 @@ func _process(delta: float) -> void:
 		move += right
 	if Input.is_key_pressed(KEY_A):
 		move -= right
+	run.focus_held = Input.is_key_pressed(KEY_SPACE)
 	run.tick(delta, move)
 	_refresh()
 
@@ -61,8 +65,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo:
 		return
 	match key.keycode:
+		KEY_1, KEY_2, KEY_3:
+			run.active_group = int(key.keycode) - int(KEY_1)
 		KEY_F:
 			run.fire()
+		KEY_V:
+			run.vent()
+		KEY_J:
+			if run.cargo.size() > 0:
+				run.jettison(run.cargo[run.cargo.size() - 1])
+		KEY_R:
+			run.field_repair("repair")
+		KEY_B:
+			run.field_repair("brace")
+		KEY_P:
+			run.present_plate()
 		KEY_E:
 			run.pickup()
 		KEY_X:
@@ -81,6 +98,13 @@ func _build_world() -> void:
 	var marker: MeshInstance3D = _box_node(Vector3(3.0, 0.1, 3.0), EXTRACT_COLOR)
 	marker.position = Vector3(run.extraction_position.x, GROUND_Y + 0.05, run.extraction_position.z)
 	add_child(marker)
+
+	for zone: Dictionary in run.hazards:
+		var definition: HazardDefinition = zone["definition"]
+		var spot: Vector3 = zone["position"]
+		var hazard_node: MeshInstance3D = _box_node(Vector3(definition.radius * 2.0, 0.2, definition.radius * 2.0), HAZARD_COLOR)
+		hazard_node.position = Vector3(spot.x, GROUND_Y + 0.05, spot.z)
+		add_child(hazard_node)
 
 	_camera = Camera3D.new()
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -104,6 +128,10 @@ func _build_world() -> void:
 		add_child(threat_node)
 		_threat_nodes.append(threat_node)
 
+	if run.guardian != null:
+		_guardian_node = _box_node(Vector3(3.0, 3.0, 3.0), GUARDIAN_COLOR)
+		add_child(_guardian_node)
+
 	for _pickup: Dictionary in run.pickups:
 		var pickup_node: MeshInstance3D = _box_node(Vector3(0.6, 0.6, 0.6), PICKUP_COLOR)
 		add_child(pickup_node)
@@ -121,7 +149,7 @@ func _build_hud() -> void:
 	column.add_child(_status_label)
 
 	var controls: Label = Label.new()
-	controls.text = "W A S D move   F fire   E salvage   X extract"
+	controls.text = "W A S D move   1 2 3 group   F fire   V vent   J jettison   R repair   B brace   P plate   Space focus   E salvage   X extract"
 	column.add_child(controls)
 
 	_log_label = Label.new()
@@ -142,7 +170,17 @@ func _refresh() -> void:
 	_refresh_parts()
 	_refresh_threats()
 	_refresh_pickups()
+	_refresh_guardian()
 	_refresh_hud()
+
+
+func _refresh_guardian() -> void:
+	if _guardian_node == null:
+		return
+	_guardian_node.visible = run.guardian != null and run.guardian.is_active()
+	if _guardian_node.visible:
+		var spot: Vector3 = run.guardian.world_position
+		_guardian_node.position = Vector3(spot.x, GROUND_Y + 1.5, spot.z)
 
 
 func _refresh_parts() -> void:
@@ -152,7 +190,9 @@ func _refresh_parts() -> void:
 			_part_nodes[record_id].queue_free()
 			_part_nodes.erase(record_id)
 		else:
-			PartVisual.set_disabled(_part_nodes[record_id], run.saint.damage.is_disabled(record_id))
+			var disabled: bool = run.saint.damage.is_disabled(record_id)
+			PartVisual.set_disabled(_part_nodes[record_id], disabled)
+			PartVisual.set_marked(_part_nodes[record_id], record_id == run.marked_part, disabled)
 
 
 func _refresh_threats() -> void:
@@ -177,8 +217,8 @@ func _refresh_pickups() -> void:
 func _refresh_hud() -> void:
 	var heart: float = run.saint.damage.integrity_of(StarterBuild.HEART_ID)
 	var snapshot: NetworkSnapshot = run.saint.power.snapshot
-	_status_label.text = "Heart %d   Power margin %.1f   Salvage %d   %s" % [
-		roundi(heart), snapshot.supply - snapshot.demand, run.cargo.size(), _status_text(),
+	_status_label.text = "Heart %d   Power margin %.1f   Heat %d   Cargo %.1f   Group %d   %s" % [
+		roundi(heart), snapshot.supply - snapshot.demand, roundi(run.saint.hottest_heat()), run.cargo_mass(), run.active_group + 1, _status_text(),
 	]
 	_log_label.text = "\n".join(run.recent_messages(6))
 	_continue_button.visible = run.status != ExpeditionRun.Status.ACTIVE

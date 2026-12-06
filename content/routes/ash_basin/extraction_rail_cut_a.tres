@@ -12,3 +12,6 @@ emergency = false
 arena_origin = Vector3(28, 0, 0)
 threat_ids = Array[StringName]([&"security_platform"])
 pickup_ids = Array[StringName]([])
+hazard_ids = Array[StringName]([&"ash_flare"])
+safe_pad = true
+guardian_id = &""

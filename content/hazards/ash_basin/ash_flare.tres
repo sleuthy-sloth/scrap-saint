@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HazardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/expedition/hazard_definition.gd" id="1_hazard"]
+
+[resource]
+script = ExtResource("1_hazard")
+id = &"ash_flare"
+display_name = "Ash Flare"
+heat_per_second = 8.0
+radius = 3.0
+local_offset = Vector3(6, 0, 0)

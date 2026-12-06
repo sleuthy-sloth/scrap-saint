@@ -66,3 +66,4 @@ weapon_arc_degrees = 60.0
 weapon_damage = 6.0
 weapon_recoil = 0.5
 weapon_cooldown = 0.5
+weapon_heat_per_shot = 6.0

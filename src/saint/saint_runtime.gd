@@ -4,6 +4,8 @@ extends RefCounted
 const FOCUS_DRAIN: float = 0.2
 const FOCUS_REFILL: float = 0.1
 
+enum PriorityBand { HIGH = 100, MEDIUM = 1000, LOW = 2000 }
+
 class PowerState extends RefCounted:
 	var _runtime_ref: WeakRef
 
@@ -24,6 +26,7 @@ var damage: DamageResolver
 var mobility: MobilityController
 var repair: FieldRepairService
 var power: PowerState
+var heat: HeatRegulator
 
 var _settings: AccessibilitySettings = null
 var _power_solver: PowerSolver
@@ -32,6 +35,7 @@ var _focus_active: bool = false
 var _focus_firing: bool = false
 var _focus_meter: float = 0.0
 var _focus_capacity: float = 1.0
+var _priority_bands: Dictionary[StringName, int] = {}
 
 
 func _init(graph_ref: AssemblyGraph, catalog_ref: PartCatalog, settings: AccessibilitySettings = null) -> void:
@@ -50,6 +54,7 @@ func _init(graph_ref: AssemblyGraph, catalog_ref: PartCatalog, settings: Accessi
 	mobility = MobilityController.new(graph, catalog)
 	repair = FieldRepairService.new(graph, catalog, damage)
 	power = PowerState.new(self)
+	heat = HeatRegulator.new(catalog_ref, damage)
 	_find_heart()
 	_focus_capacity = 1.0 * focus_capacity_multiplier * (3.0 if expanded_focus_meter else 1.0)
 	_focus_meter = _focus_capacity
@@ -66,7 +71,7 @@ func _find_heart() -> void:
 
 func _solve_power() -> NetworkSnapshot:
 	var filtered: AssemblyGraph = _build_filtered_graph()
-	var snapshot: NetworkSnapshot = _power_solver.solve(filtered, {})
+	var snapshot: NetworkSnapshot = _power_solver.solve(filtered, _priority_bands, heat.efficiency_map())
 	mobility.update_snapshot(snapshot)
 	return snapshot
 
@@ -75,10 +80,12 @@ func _build_filtered_graph() -> AssemblyGraph:
 	var data: Dictionary = graph.snapshot()
 	var nodes: Array = data.get("nodes", [])
 	var filtered_nodes: Array = []
+	var shutdown: Array[StringName] = heat.shutdown_ids()
 	for node_data: Dictionary in nodes:
 		var record_id: StringName = node_data.get("record_id", &"")
-		if not damage.is_disabled(record_id):
-			filtered_nodes.append(node_data)
+		if damage.is_disabled(record_id) or shutdown.has(record_id):
+			continue
+		filtered_nodes.append(node_data)
 	data["nodes"] = filtered_nodes
 	return AssemblyGraph.from_snapshot(data)
 
@@ -128,6 +135,55 @@ func tick(delta: float) -> void:
 		_focus_meter += FOCUS_REFILL * delta
 		if _focus_meter > _focus_capacity:
 			_focus_meter = _focus_capacity
+
+
+func set_priority_band(record_id: StringName, band: int) -> bool:
+	if band != PriorityBand.HIGH and band != PriorityBand.MEDIUM and band != PriorityBand.LOW:
+		return false
+	_priority_bands[record_id] = band
+	return true
+
+
+func priority_band(record_id: StringName) -> int:
+	return int(_priority_bands.get(record_id, PriorityBand.MEDIUM))
+
+
+func simulate(delta: float) -> Array[Dictionary]:
+	return heat.step(graph, delta)
+
+
+func has_vent() -> bool:
+	for record_id: StringName in graph.nodes.keys():
+		if damage.is_disabled(record_id):
+			continue
+		var definition: PartDefinition = catalog.get_definition(graph.nodes[record_id].part_id)
+		if definition != null and definition.tags.has("vent"):
+			return true
+	return false
+
+
+func stored_heat() -> float:
+	return heat.stored_heat(graph)
+
+
+func vent(effectiveness: float) -> float:
+	return heat.vent_dump(graph, effectiveness)
+
+
+func heat_of(record_id: StringName) -> float:
+	return heat.heat_of(record_id)
+
+
+func heat_state(record_id: StringName) -> StringName:
+	return heat.state_of(record_id)
+
+
+func hottest_heat() -> float:
+	return heat.hottest_heat()
+
+
+func is_heat_shutdown(record_id: StringName) -> bool:
+	return heat.state_of(record_id) == HeatRegulator.STATE_SHUTDOWN
 
 
 var focus_meter: float:

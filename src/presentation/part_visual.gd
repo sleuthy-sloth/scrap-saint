@@ -6,6 +6,7 @@ extends RefCounted
 
 const BASE_KEY: StringName = &"base_color"
 const DISABLED_COLOR: Color = Color(0.12, 0.12, 0.12)
+const MARKED_COLOR: Color = Color(0.9, 0.3, 0.9)
 
 
 static func make(definition: PartDefinition) -> MeshInstance3D:
@@ -21,6 +22,15 @@ static func make(definition: PartDefinition) -> MeshInstance3D:
 
 static func set_disabled(mesh: MeshInstance3D, disabled: bool) -> void:
 	var surface: StandardMaterial3D = mesh.material_override as StandardMaterial3D
+	var base: Color = mesh.get_meta(BASE_KEY)
+	surface.albedo_color = DISABLED_COLOR if disabled else base
+
+
+static func set_marked(mesh: MeshInstance3D, marked: bool, disabled: bool) -> void:
+	var surface: StandardMaterial3D = mesh.material_override as StandardMaterial3D
+	if marked and not disabled:
+		surface.albedo_color = MARKED_COLOR
+		return
 	var base: Color = mesh.get_meta(BASE_KEY)
 	surface.albedo_color = DISABLED_COLOR if disabled else base
 

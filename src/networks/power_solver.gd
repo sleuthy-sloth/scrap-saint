@@ -8,7 +8,7 @@ func _init(catalog_ref: PartCatalog) -> void:
 	_catalog = catalog_ref
 
 
-func solve(graph: AssemblyGraph, priorities: Dictionary) -> NetworkSnapshot:
+func solve(graph: AssemblyGraph, priorities: Dictionary, efficiency: Dictionary = {}) -> NetworkSnapshot:
 	var snapshot: NetworkSnapshot = NetworkSnapshot.new()
 
 	var generator_ids: Array[StringName] = []
@@ -21,7 +21,7 @@ func solve(graph: AssemblyGraph, priorities: Dictionary) -> NetworkSnapshot:
 			continue
 		if definition.power_generation > 0.0:
 			generator_ids.append(record_id)
-			snapshot.supply += definition.power_generation
+			snapshot.supply += definition.power_generation * float(efficiency.get(record_id, 1.0))
 			networked[record_id] = true
 
 	var frontier: Array[StringName] = generator_ids.duplicate()
@@ -53,7 +53,7 @@ func solve(graph: AssemblyGraph, priorities: Dictionary) -> NetworkSnapshot:
 		var candidates: Array[Dictionary] = []
 		for record_id: StringName in consumer_draws.keys():
 			var node: AssemblyNode = graph.nodes[record_id]
-			var priority: int = priorities.get(node.part_id, 1000)
+			var priority: int = int(priorities.get(node.record_id, priorities.get(node.part_id, 1000)))
 			candidates.append({
 				"record_id": record_id,
 				"draw": consumer_draws[record_id],

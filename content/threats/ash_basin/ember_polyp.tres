@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ThreatDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/combat/threat_definition.gd" id="1_threat"]
+
+[resource]
+script = ExtResource("1_threat")
+id = &"ember_polyp"
+display_name = "Ember Polyp"
+integrity = 25.0
+move_speed = 2.0
+attack_range = 2.0
+telegraph_seconds = 0.8
+attack_damage = 6.0
+cooldown_seconds = 1.5
+retreats = false
+heat_attraction = 1.0
+stationary = false

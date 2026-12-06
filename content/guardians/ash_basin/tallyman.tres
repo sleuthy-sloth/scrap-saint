@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GuardianDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/expedition/guardian_definition.gd" id="1_guardian"]
+
+[resource]
+script = ExtResource("1_guardian")
+id = &"tallyman"
+display_name = "The Tallyman"
+integrity = 180.0
+catalog_cooldown = 6.0
+arm_cooldown = 5.0
+arm_damage = 25.0
+drone_cooldown = 4.0
+drone_damage = 8.0
+stationary_limit = 3.0

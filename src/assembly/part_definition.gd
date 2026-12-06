@@ -28,3 +28,4 @@ enum DestructionMode { DISABLED, DETACH, EXPLODE }
 @export var weapon_damage: float = 0.0
 @export var weapon_recoil: float = 0.0
 @export var weapon_cooldown: float = 0.0
+@export var weapon_heat_per_shot: float = 0.0

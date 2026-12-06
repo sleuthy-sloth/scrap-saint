@@ -16,3 +16,8 @@ extends Resource
 @export var arena_origin: Vector3 = Vector3.ZERO
 @export var threat_ids: Array[StringName] = []
 @export var pickup_ids: Array[StringName] = []
+@export var hazard_ids: Array[StringName] = []
+## A safe pad allows field repair work. Extraction points are safe pads.
+@export var safe_pad: bool = false
+## A guardian staged at this chunk. Spawned separately from the threats.
+@export var guardian_id: StringName = &""

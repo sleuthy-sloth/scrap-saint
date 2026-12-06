@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RouteChunkDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/expedition/route_chunk_definition.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+id = &"objective_crane_forest_a"
+route_id = &"crane_forest"
+slot = &"objective"
+mobility_requirement = &""
+emergency = false
+arena_origin = Vector3(20, 0, 0)
+threat_ids = Array[StringName]([])
+pickup_ids = Array[StringName]([&"catalog_plate"])
+hazard_ids = Array[StringName]([])
+safe_pad = false
+guardian_id = &"tallyman"
