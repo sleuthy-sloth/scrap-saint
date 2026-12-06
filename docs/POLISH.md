@@ -5,9 +5,11 @@ Every system is measured against the seven criteria in
 
 Key: `x` met, `~` partial, blank not met. Update this file at the end of every phase.
 
-Status: Phase 1 is committed to main. Nothing from Phase 1 has been run in Godot yet.
-The first CI run on that push is the first check. Rows touched by Phase 1 stay `~`
-until a run confirms them.
+Status: Phase 0 and Phase 1 are committed to main and verified by CI run 6
+(commit `c5a9d83`): all 16 headless suites pass, the project imports, and the
+universal macOS build exports. All headless tests passing is what `x` in Proven
+means here; nothing has been played by hand yet, so no row is Feelable. CI only
+proves the code runs and its tests pass; it says nothing about how the game feels.
 
 | System | Complete | Proven | Legible | Feelable | Tunable | Accessible | Recoverable | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -19,17 +21,17 @@ until a run confirms them.
 | Venting | | | | | | | | Not built |
 | Mass, acceleration, braking | x | x |  |  |  |  |  | |
 | Support polygon and stumble | ~ | ~ |  |  |  |  |  | Stumble not built |
-| Weapons and firing arcs | ~ | ~ |  |  |  |  |  | One rivet gun. Range, arc and blocked line are tested. Recoil is computed but not applied (stumble is 2b) |
+| Weapons and firing arcs | ~ | x |  |  |  |  |  | One rivet gun. Range, arc and blocked line are tested. Recoil is computed but not applied (stumble is 2b) |
 | Weapon groups | | | | | | | | Not built |
 | Focus Mode | | | | | | | | Not built |
 | Damage cascade (armor, penetration, detach, volatile) | x | x |  |  |  |  |  | |
 | Environmental damage sources | | | | | | | | Not built |
 | Field repair at safe pads | ~ | x |  |  |  |  |  | Logic only, no view |
-| Threats and telegraphs | ~ | ~ | ~ |  |  |  |  | Two archetypes. Telegraph, cancel and cooldown. Telegraph shown by colour only. No navigation, no scavenger behaviour |
+| Threats and telegraphs | ~ | x | ~ |  |  |  |  | Two archetypes. Telegraph, cancel and cooldown. Telegraph shown by colour only. No navigation, no scavenger behaviour |
 | Scavenger retreat and bargain | | | | | | | | Not built |
-| Salvage and cargo | ~ | ~ |  |  |  |  |  | One pickup in the route. Cargo is a count, not mass |
-| Expedition generation and reachability | ~ | ~ |  |  |  |  |  | One normal chunk per slot in content, so visits do not change the layout yet. 1000-seed sweep in tests |
-| Defeat recovery | ~ | ~ |  |  |  |  |  | Heart kept, 40 to 70 percent of the wreck recovered. HUD shows the count only. No recovery screen, no emergency chassis |
+| Salvage and cargo | ~ | x |  |  |  |  |  | One pickup in the route. Cargo is a count, not mass |
+| Expedition generation and reachability | ~ | x |  |  |  |  |  | One normal chunk per slot in content, so visits do not change the layout yet. 1000-seed sweep in tests |
+| Defeat recovery | ~ | x |  |  |  |  |  | Heart kept, 40 to 70 percent of the wreck recovered. HUD shows the count only. No recovery screen, no emergency chassis |
 | Tallyman guardian | | | | | | | | Not built |
 | Settlement exchange | | | | | | | | Not built |
 | Save and autosave | | | | | | | | Not built |

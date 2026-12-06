@@ -58,9 +58,9 @@ Shipped so far:
 - Pure assembly model, build validator, power and heat solvers, reversible workshop commands, Saint runtime with damage cascades and field repair, and 35 Ash Basin part definitions in `content/parts/ash_basin/`.
 - Headless test suites run by `tests/test_runner.gd`, and a navigable application shell with a stub screen per mode.
 
-The Ash Basin expedition spine is written: one route, one rivet gun with firing arcs, two threats with telegraphs, salvage, extraction, and defeat with recovery, drawn as a greybox screen. It has not yet been run in Godot, so treat it as unverified until CI or a local run passes. There is no art, audio, campaign, or settlement layer. Progress is tracked in [`docs/POLISH.md`](docs/POLISH.md).
+The Ash Basin expedition spine is written and verified: one route, one rivet gun with firing arcs, two threats with telegraphs, salvage, extraction, and defeat with recovery, drawn as a greybox screen. CI runs all 16 headless suites, imports the project, and exports an unsigned universal macOS build to `build/ScrapSaint.zip`. Nothing has been played by hand yet, so the mechanics are proven by tests but not felt. There is no art, audio, campaign, or settlement layer. Progress is tracked in [`docs/POLISH.md`](docs/POLISH.md).
 
-Next up: Phase 1 of [`docs/superpowers/plans/ash-basin-polished-slice-plan.md`](docs/superpowers/plans/ash-basin-polished-slice-plan.md).
+Next up: Phase 2 of [`docs/superpowers/plans/ash-basin-polished-slice-plan.md`](docs/superpowers/plans/ash-basin-polished-slice-plan.md).
 
 ## Getting Started (development)
 
