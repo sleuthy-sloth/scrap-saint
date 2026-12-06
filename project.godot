@@ -20,5 +20,7 @@ window/stretch/aspect="keep"
 [rendering]
 
 renderer/rendering_method="mobile"
-; Required for the arm64 macOS export (Godot refuses to export without it).
+; The official templates ship a universal binary only, so both texture
+; formats the exporter validates for it must be enabled.
+textures/vram_compression/import_s3tc_bptc=true
 textures/vram_compression/import_etc2_astc=true
