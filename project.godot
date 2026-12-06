@@ -20,3 +20,5 @@ window/stretch/aspect="keep"
 [rendering]
 
 renderer/rendering_method="mobile"
+; Required for the arm64 macOS export (Godot refuses to export without it).
+textures/vram_compression/import_etc2_astc=true
