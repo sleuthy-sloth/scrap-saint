@@ -39,9 +39,9 @@ static func _plan(part_path: String, filler_mass: float, slope_grade: float = 0.
 
 
 static func _profiles_change_the_plan(t: TestCase) -> void:
-	var tracked: Dictionary = _plan(TRACK_PATH, 30.0)
-	var legged: Dictionary = _plan(LEG_PATH, 38.0)
-	t.check(absf(float(tracked["torque_required"]) - 10.0) < 0.001, "50 mass on tracks should need about 10 torque")
+	var tracked: Dictionary = _plan(TRACK_PATH, 110.0)
+	var legged: Dictionary = _plan(LEG_PATH, 110.0)
+	t.check(absf(float(tracked["torque_required"]) - 26.0) < 0.001, "130 mass on tracks should need about 26 torque")
 	t.check(float(legged["torque_required"]) > float(tracked["torque_required"]), "the legged profile should cost more torque for the same mass")
 	t.check(float(tracked["speed_scale"]) > float(legged["speed_scale"]), "the tracked profile should keep more speed under the same load")
 	t.equal(String(tracked["profile"]), "tracks", "the tracked build should report the tracks profile")
@@ -49,11 +49,11 @@ static func _profiles_change_the_plan(t: TestCase) -> void:
 
 
 static func _braking_and_slopes_cost_torque(t: TestCase) -> void:
-	var flat: Dictionary = _plan(TRACK_PATH, 30.0)
-	var slope: Dictionary = _plan(TRACK_PATH, 30.0, 1.0)
-	var braking: Dictionary = _plan(TRACK_PATH, 30.0, 0.0, true)
-	var legged_flat: Dictionary = _plan(LEG_PATH, 38.0)
-	var legged_slope: Dictionary = _plan(LEG_PATH, 38.0, 1.0)
+	var flat: Dictionary = _plan(TRACK_PATH, 110.0)
+	var slope: Dictionary = _plan(TRACK_PATH, 110.0, 1.0)
+	var braking: Dictionary = _plan(TRACK_PATH, 110.0, 0.0, true)
+	var legged_flat: Dictionary = _plan(LEG_PATH, 110.0)
+	var legged_slope: Dictionary = _plan(LEG_PATH, 110.0, 1.0)
 	var track_slope_ratio: float = float(slope["torque_required"]) / float(flat["torque_required"])
 	var leg_slope_ratio: float = float(legged_slope["torque_required"]) / float(legged_flat["torque_required"])
 	t.check(track_slope_ratio > 1.0 and track_slope_ratio < leg_slope_ratio, "a slope should cost the tracked profile less than the legged profile")
@@ -76,13 +76,13 @@ static func _lost_mobility_shrinks_the_support_polygon(t: TestCase) -> void:
 	reduced.update_snapshot(snapshot)
 
 	t.check(_has_point_beyond_x(full.support_polygon(), 3.0), "the full polygon should include the right track's footprint")
-	t.check(not _has_point_beyond_x(reduced.support_polygon(), 3.0), "an isolated track should not support the Saint")
+	t.check(not _has_point_beyond_x(reduced.support_polygon(), 3.6), "an isolated track should leave the Saint without the right track's support")
 	t.check(full.support_margin() > reduced.support_margin(), "losing a track should shrink the support margin")
 	t.check(reduced.support_margin() < 0.0, "a Saint leaning on one track should have its centre of mass outside the polygon")
 
 	var disabled: StabilityController = StabilityController.new(graph, catalog, func(record_id: StringName) -> bool:
 		return record_id == &"track_left")
-	t.check(not _has_point_beyond_x(disabled.support_polygon(), 3.0), "a disabled track should not support the Saint")
+	t.check(not _has_point_beyond_x(disabled.support_polygon(), 3.6), "a disabled track should not support the Saint")
 
 
 static func _has_point_beyond_x(points: PackedVector2Array, threshold: float) -> bool:

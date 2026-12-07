@@ -407,6 +407,7 @@ func _spawn(chunk: RouteChunkDefinition) -> void:
 		var start: Vector3 = chunk.arena_origin + Vector3(3.0 * threat_index, 0.0, 5.0)
 		threats.append(ThreatController.new(definition, start))
 	var pickups_in_chunk: int = 0
+	for pickup_id: StringName in chunk.pickup_ids:
 		var salvage_path: String = SALVAGE_DIR + String(pickup_id) + ".tres"
 		if ResourceLoader.exists(salvage_path):
 			_salvage[pickup_id] = load(salvage_path)

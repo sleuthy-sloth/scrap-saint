@@ -55,7 +55,17 @@ says nothing about how the game feels.
 
 ## Phase 2 progress
 
-Written, awaiting a CI run: 2a weapons and targeting (WeaponSystem, three groups,
+CI run 8, the first Phase 2 push, failed: a dropped `for` line in
+`ExpeditionRun._spawn` broke the script's parse, so every suite referencing
+`ExpeditionRun` failed to load; two test bugs in `test_mass_profiles` (a filler
+mass small enough to leave the legged build spare torque, and a hull threshold
+inside the right track's own footprint); and `HeatRegulator.step` now writes
+temperatures per key instead of reassigning the typed dictionary from the
+solver's return. CI now also publishes the full test output to the run's public
+summary page, because GitHub gates job logs behind sign-in even on public
+repositories.
+
+Written: 2a weapons and targeting (WeaponSystem, three groups,
 arc lance and rotary saw content), 2b mass, balance and stumble
 (StabilityController, mobility profiles, slope and braking), 2c power and heat
 consequences (HeatRegulator, venting, priority bands, the Ash Flare hazard), 2d

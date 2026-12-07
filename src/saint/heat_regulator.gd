@@ -41,9 +41,9 @@ func _init(catalog_ref: PartCatalog, damage_ref: DamageResolver) -> void:
 
 
 func step(graph: AssemblyGraph, delta: float) -> Array[Dictionary]:
-	_temperatures = _solver.step(graph, _temperatures, delta)
-	for record_id: StringName in _temperatures.keys():
-		_temperatures[record_id] = maxf(0.0, _temperatures[record_id] - AMBIENT_COOLING_PER_SECOND * delta)
+	var next: Dictionary = _solver.step(graph, _temperatures, delta)
+	for record_id: StringName in next.keys():
+		_temperatures[record_id] = maxf(0.0, float(next[record_id]) - AMBIENT_COOLING_PER_SECOND * delta)
 	_evaluate(graph, delta)
 	_prune(graph)
 	var out: Array[Dictionary] = _events

@@ -39,7 +39,13 @@ jobs:
 
       - name: Run test suite
         run: |
-          "$GODOT_BIN" --headless --path . --script res://tests/test_runner.gd
+          set +e
+          "$GODOT_BIN" --headless --path . --script res://tests/test_runner.gd > test_output.txt 2>&1
+          code=$?
+          set -e
+          cat test_output.txt
+          cat test_output.txt >> "$GITHUB_STEP_SUMMARY"
+          exit $code
 
       - name: Export macOS build
         run: |
